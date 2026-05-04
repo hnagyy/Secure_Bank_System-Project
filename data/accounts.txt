@@ -1,0 +1,8 @@
+demoUser:uVW6YonjD8lzDXiXxGOj2w==:100.0
+TOM:A6xnQhbz4Vx2HuGl4lXwZw==:0.0
+bob:YjIQFnVTk5yH7YxfK/4LPg==:0.0
+demoX:SSAfBRWEBx6sxt3THD6lXA==:200.0
+userDemo:Shsch0mqxQX9RPe4nZBujw==:90.0
+userX:Shsch0mqxQX9RPe4nZBujw==:2019.0
+Jack:mvFbM25qlhmShTffMLLmog==:0.0
+Micheal:mvFbM25qlhmShTffMLLmog==:124.5

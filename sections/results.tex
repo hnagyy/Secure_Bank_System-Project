@@ -1,0 +1,143 @@
+% ============================================================
+%  Section 3 – Results
+% ============================================================
+\section{Results}
+
+To verify that the system works correctly end-to-end, we ran a live demonstration with
+two customers, \textit{alice} and \textit{bob}, each connecting from a separate ATM
+client at the same time.  The screenshots below walk through the login flow, a full set
+of banking operations for each customer, and the server-side view of both concurrent
+sessions.
+
+\subsection{ATM Client: Login Screen}
+
+The ATM presents a simple login form on startup.  No connection to the server is made
+until the user presses Login, at which point the four-step authentication handshake runs
+in the background.  If the password hash sent in Step~3 does not match the stored hash,
+the server rejects the session and the ATM displays a red error message without revealing
+whether the username or the password was wrong.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/01_atm_login_empty.png}
+    \small (a) Login screen on startup.
+  \end{minipage}%
+  \hspace{0.06\textwidth}%
+  \begin{minipage}[c]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/02_atm_login_filled.png}
+    \small (b) Credentials entered for \textit{alice}.
+  \end{minipage}
+  \caption{ATM1 login screen: empty (left) and with credentials entered (right).}
+  \label{fig:login_pair}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\textwidth]{screenshots/03_atm_login_error.png}
+  \caption{Login failure: error message shown in red when credentials are incorrect.}
+  \label{fig:login_error}
+\end{figure}
+
+\subsection{ATM Client: Dashboard (Customer 1: alice)}
+
+Once \textit{alice} logs in successfully, the key distribution protocol completes and the
+session encryption and MAC keys are derived.  The balance panel is blank at first because
+no inquiry has been sent yet. Pressing Balance triggers an encrypted, authenticated
+request and the dashboard updates with the result.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/04_atm_dashboard_fresh.png}
+    \small (a) Dashboard right after login.
+  \end{minipage}%
+  \hspace{0.06\textwidth}%
+  \begin{minipage}[c]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/05_atm_dashboard_balance.png}
+    \small (b) After balance inquiry showing \$1,250.00.
+  \end{minipage}
+  \caption{ATM1 dashboard for \textit{alice}: immediately after login (left) and after a
+           balance inquiry (right).}
+  \label{fig:dash_balance_pair}
+\end{figure}
+
+\textit{Alice} then deposits \$500.00 and withdraws \$200.00.  After each operation the
+amount field clears automatically and the balance updates.  The activity log at the bottom
+of the screen records the sequence number and outcome of every request.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/07_atm_dashboard_after_deposit.png}
+    \small (a) After \$500.00 deposit, balance is \$1,750.00.
+  \end{minipage}%
+  \hspace{0.06\textwidth}%
+  \begin{minipage}[c]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/08_atm_dashboard_after_withdraw.png}
+    \small (b) After \$200.00 withdrawal, balance is \$1,550.00.
+  \end{minipage}
+  \caption{ATM1 dashboard for \textit{alice}: after deposit (left) and after withdrawal (right).}
+  \label{fig:dash_txn_pair}
+\end{figure}
+
+To test the error path, \textit{alice} attempts to withdraw \$9,999.00, well above her
+balance.  The server detects this, leaves the balance unchanged, and returns an
+\texttt{ERR|INSUFFICIENT\_FUNDS} response.  The ATM shows the rejection in the activity
+log and clears the amount field.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[c]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/09_atm_dashboard_insufficient.png}
+    \small (a) \$9,999.00 withdrawal rejected due to insufficient funds.
+  \end{minipage}%
+  \hspace{0.06\textwidth}%
+  \begin{minipage}[c]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/10_atm2_dashboard.png}
+    \small (b) ATM2 showing \textit{bob}'s completed session.
+  \end{minipage}
+  \caption{Insufficient-funds rejection for \textit{alice} (left) and \textit{bob}'s
+           ATM2 session after deposit, withdrawal, and balance inquiry (right).}
+  \label{fig:insuf_bob_pair}
+\end{figure}
+
+\subsection{ATM Client: Dashboard (Customer 2: bob)}
+
+While \textit{alice}'s session was still active, \textit{bob} connected from a second ATM
+instance.  The server spawned a separate \texttt{ClientHandler} thread and ran a fully
+independent authentication handshake.  Figure~\ref{fig:insuf_bob_pair}(b) shows
+\textit{bob}'s activity log confirming a successful deposit of \$1,000.00, a withdrawal
+of \$200.00, and a final balance inquiry, all processed concurrently alongside
+\textit{alice}'s session.
+
+\subsection{Bank Server: Activity Log}
+
+The server GUI records every notable event in a scrollable log panel.
+Figure~\ref{fig:server} shows the full output after both sessions completed.  The log
+confirms that every connection went through the complete authentication handshake before
+any transaction was accepted.  All events visible here are also written in AES-encrypted
+form to \texttt{data/audit.log.enc}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{screenshots/11_server_active.png}
+  \caption{Bank server console showing authentication and transaction events for both
+           sessions. The connection counter (top right) reflects currently active ATM
+           connections.}
+  \label{fig:server}
+\end{figure}
+
+\subsection{Concurrent Session Verification}
+
+Both clients authenticated and carried out transactions simultaneously without any
+interference.  The \texttt{AccountManager}'s synchronised balance operations ensured
+that no race conditions occurred and balances remained correct across repeated test runs.

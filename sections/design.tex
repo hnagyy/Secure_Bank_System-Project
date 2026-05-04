@@ -1,0 +1,266 @@
+% ============================================================
+%  Section 2 – Design
+% ============================================================
+\section{Design}
+
+\subsection{Implementation Overview}
+
+The system is written entirely in Java and is divided into three logical layers:
+\textbf{cryptographic utilities}, \textbf{protocol handlers}, and the
+\textbf{application layer with GUI}.  The server binds to a configurable TCP port and
+waits for incoming connections.  Each time an ATM connects, a dedicated
+\texttt{ClientHandler} thread is spawned for that session, which means multiple ATM
+clients can run at the same time without stepping on each other.
+
+From a protocol standpoint, every session goes through two distinct phases:
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Authentication and Key-Establishment Phase.} The authenticated key
+    distribution protocol (Section~\ref{sec:akd}) runs first and establishes the session
+    keys before any banking operation is allowed.
+  \item \textbf{Transaction Phase.} Once both parties share the session keys, deposit,
+    withdrawal, and balance-inquiry messages are exchanged under those keys
+    (Section~\ref{sec:transactions}).
+\end{enumerate}
+
+\subsection{Architecture Diagram}
+
+Figure~\ref{fig:arch} gives an overview of how the major modules fit together.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{arch_diagram.pdf}
+  \caption{High-level architecture of the Secure Banking System.}
+  \label{fig:arch}
+\end{figure}
+
+\subsubsection{Module Descriptions}
+
+\begin{longtable}{@{}lp{9.5cm}@{}}
+  \toprule
+  \textbf{Module} & \textbf{Description} \\
+  \midrule
+  \endhead
+  \texttt{BankServer} &
+    The server entry point.  Opens a \texttt{ServerSocket}, accepts incoming ATM
+    connections, and hands each one off to a new \texttt{ClientHandler} thread. \\[4pt]
+  \texttt{ClientHandler} &
+    Owns the server-side logic for a single ATM session.  Runs the authentication
+    protocol, triggers key derivation, and then drives the transaction loop for the
+    life of that connection. \\[4pt]
+  \texttt{ATMClient} &
+    The GUI-based ATM application.  It connects to the server, participates in the
+    authentication handshake from the client side, and presents the deposit, withdrawal,
+    and balance screens to the user. \\[4pt]
+  \texttt{CryptoUtils} &
+    A stateless collection of helper methods covering everything cryptographic:
+    AES-CBC encrypt and decrypt, HMAC-SHA-256 computation and verification, random
+    nonce generation, and the key derivation function. \\[4pt]
+  \texttt{AccountManager} &
+    Reads from and writes to \texttt{data/accounts.txt}.  All balance operations go
+    through this class, and it uses synchronised methods so that two concurrent sessions
+    cannot corrupt each other's balances. \\[4pt]
+  \texttt{AuditLogger} &
+    After each successful transaction, this module encrypts an audit record and appends
+    it to \texttt{data/audit.log.enc}.  The encryption key lives in
+    \texttt{data/audit.key}, which is generated on first run and never leaves the
+    server. \\[4pt]
+  \texttt{ServerGUI} &
+    A Swing panel that displays connection events and, for demonstration purposes,
+    decrypted audit entries so that the server activity is visible during a live demo. \\
+  \bottomrule
+\end{longtable}
+
+\subsection{Authenticated Key Distribution Protocol}
+\label{sec:akd}
+
+\subsubsection{Assumptions}
+
+Two things are assumed before the protocol runs:
+
+\begin{itemize}[leftmargin=2em]
+  \item The ATM and the bank server already share a long-term secret key
+    $K_{\text{shared}}$.  This key is provisioned out-of-band before deployment and is
+    never transmitted over the network.
+  \item The customer's username and password have been entered at the ATM login screen.
+    The server stores a SHA-256 hash of each password rather than the password itself.
+\end{itemize}
+
+\subsubsection{Protocol Steps}
+
+Figure~\ref{fig:akd} shows the full four-step exchange as a sequence diagram.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{akd_protocol.pdf}
+  \caption{Authenticated Key Distribution Protocol (sequence diagram).}
+  \label{fig:akd}
+\end{figure}
+
+\begin{protocolbox}{Protocol: Authenticated Key Distribution}
+\begin{tabbing}
+  \hspace{2cm}\=\hspace{3.5cm}\=\kill
+  \textbf{Step 1} \> ATM $\to$ Server: \> $\{$ \texttt{username},\; $N_C$ $\}$ \\[3pt]
+  \textbf{Step 2} \> Server $\to$ ATM: \> $E(K_{\text{shared}},\; N_S \;\|\; N_C)$ \\[3pt]
+  \textbf{Step 3} \> ATM $\to$ Server: \> $E(K_{\text{shared}},\; N_S \;\|\; N_C \;\|\; \text{pwdHash})$ \\[3pt]
+  \textbf{Step 4} \> Server $\to$ ATM: \> $E(K_{\text{shared}},\; N_C \;\|\; \text{MasterSecret})$ \\
+\end{tabbing}
+\end{protocolbox}
+
+\paragraph{Step 1: Client Hello.}
+The ATM sends the customer's username in plaintext together with a freshly generated
+128-bit random nonce $N_C$.  The username tells the server which account to look up;
+the nonce will be echoed inside the server's reply so that the ATM can verify the
+response is fresh and not a replay.
+
+\paragraph{Step 2: Server Challenge.}
+After looking up the account, the server generates its own 128-bit nonce $N_S$ and
+responds with $E(K_{\text{shared}},\; N_S \| N_C)$.  When the ATM decrypts this and
+sees its own $N_C$ echoed back correctly, it confirms the server holds $K_{\text{shared}}$,
+which \textbf{authenticates the server to the ATM}.
+
+\paragraph{Step 3: Client Response.}
+The ATM bundles $N_S$, $N_C$, and the customer's password hash together, encrypts
+everything under $K_{\text{shared}}$, and sends it to the server.  The server
+decrypts, checks that $N_S$ matches what it sent (replay protection), checks that $N_C$
+matches the original value (binding), and verifies the password hash. This step
+\textbf{authenticates the client to the server}.
+
+\paragraph{Step 4: Master Secret Delivery.}
+The server generates a 128-bit random \textit{Master Secret} $MS$, wraps it alongside
+$N_C$ in a message encrypted under $K_{\text{shared}}$, and sends it back.  Including
+$N_C$ here prevents an attacker from replaying a captured Step~4 message from a previous
+session.  After decryption, both sides hold the same $MS$ and the authentication phase
+is complete.
+
+\subsubsection{Security Properties Achieved}
+
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Mutual authentication:} the server proves it knows $K_{\text{shared}}$
+    by correctly echoing $N_C$ in Step~2; the ATM proves both knowledge of
+    $K_{\text{shared}}$ and possession of the correct password in Step~3.
+  \item \textbf{Replay protection:} because $N_C$ and $N_S$ are generated fresh for
+    every session, a recording of a previous run cannot be replayed successfully, as the
+    nonce checks in Steps~2, 3, and~4 would all fail.
+  \item \textbf{Key freshness:} the Master Secret is newly generated for every session,
+    so compromising one session's keys does not affect any other session.
+\end{itemize}
+
+\subsection{Key Derivation}
+\label{sec:kdf}
+
+Figure~\ref{fig:kdf} shows how the two session keys are derived from the Master Secret.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.70\textwidth]{kdf_diagram.pdf}
+  \caption{Key derivation from Master Secret.}
+  \label{fig:kdf}
+\end{figure}
+
+Once both parties hold $MS$, they independently compute two session keys using a
+SHA-256-based KDF with domain-separation labels:
+
+\begin{align}
+  K_{\text{enc}} &= \text{SHA-256}(\,MS \;\|\; \texttt{"enc"}\,) \\
+  K_{\text{mac}} &= \text{SHA-256}(\,MS \;\|\; \texttt{"mac"}\,)
+\end{align}
+
+\begin{itemize}[leftmargin=2em]
+  \item $K_{\text{enc}}$ (first 128 bits) is used as the AES-128-CBC session
+    encryption key.
+  \item $K_{\text{mac}}$ (full 256 bits) is used as the HMAC-SHA-256 MAC key.
+\end{itemize}
+
+Using different labels for each derivation is the key-separation principle in action: even
+if an attacker could somehow influence one of the derived keys, the other would remain
+completely independent.  No additional key-exchange round trip is needed because both
+sides compute exactly the same values from the same $MS$.
+
+\subsection{Secure Transaction Protocols}
+\label{sec:transactions}
+
+Figure~\ref{fig:txn} shows the message flow for a generic transaction.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{transaction_protocol.pdf}
+  \caption{Secure transaction protocol (deposit / withdrawal / balance inquiry).}
+  \label{fig:txn}
+\end{figure}
+
+\subsubsection{Message Format}
+
+Every message exchanged during the transaction phase follows the same structure:
+
+\[
+  \underbrace{IV \;(16\;\text{B})}_{\text{random}} \;\|\;
+  \underbrace{C}_{\text{AES-CBC}(K_{\text{enc}}, IV, \text{plaintext})} \;\|\;
+  \underbrace{T}_{\text{HMAC-SHA-256}(K_{\text{mac}},\; IV \| C)}
+\]
+
+The IV is a fresh 16-byte random value generated for every message.  $C$ is the
+ciphertext produced by encrypting the plaintext payload with $K_{\text{enc}}$ and that
+IV.  $T$ is a 32-byte HMAC tag computed over the concatenation of IV and $C$ using
+$K_{\text{mac}}$.  Importantly, the HMAC covers the IV as well as the ciphertext, which
+prevents an attacker from substituting a different IV to manipulate CBC decryption.
+
+\subsubsection{Request Construction (ATM side)}
+
+\begin{enumerate}[leftmargin=2em]
+  \item Build the plaintext payload in the form \texttt{ACTION|AMOUNT|SEQNO}
+    (e.g., \texttt{DEPOSIT|500.00|3}).
+  \item Generate a fresh random $IV$.
+  \item Encrypt: $C = \text{AES-CBC}(K_{\text{enc}}, IV, \text{plaintext})$.
+  \item Authenticate: $T = \text{HMAC-SHA-256}(K_{\text{mac}}, IV \| C)$.
+  \item Send $IV \| C \| T$ to the server.
+\end{enumerate}
+
+\subsubsection{Response Verification (ATM side)}
+
+\begin{enumerate}[leftmargin=2em]
+  \item Split the received bytes into $IV'$, $C'$, and $T'$.
+  \item Recompute $T^* = \text{HMAC-SHA-256}(K_{\text{mac}}, IV' \| C')$.
+  \item Compare $T^*$ with $T'$; if they differ, abort the session immediately.
+  \item Decrypt: $P' = \text{AES-CBC}^{-1}(K_{\text{enc}}, IV', C')$.
+  \item Parse the result and update the display.
+\end{enumerate}
+
+The server follows the exact same procedure in reverse when it receives a request and
+builds a response, always verifying the HMAC before attempting decryption.
+
+\subsubsection{Sequence Numbers}
+
+Each plaintext payload includes a monotonically increasing per-session sequence number
+(\texttt{SEQNO}).  The server tracks the expected next value and rejects any message
+that does not match.  This prevents an attacker who has captured a valid encrypted
+request from replaying it later to trigger the same operation a second time.
+
+\subsubsection{Operations}
+
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Deposit:} the ATM sends \texttt{DEPOSIT|<amount>|<seq>}.  If the
+    operation succeeds, the server replies with \texttt{OK|<newBalance>|<seq+1>}.
+  \item \textbf{Withdrawal:} the ATM sends \texttt{WITHDRAW|<amount>|<seq>}.  The
+    server checks for sufficient funds; if available, it subtracts the amount and replies
+    with \texttt{OK|<newBalance>|<seq+1>}.  If not, it replies with
+    \texttt{ERR|INSUFFICIENT\_FUNDS|<seq+1>}.
+  \item \textbf{Balance Inquiry:} the ATM sends \texttt{BALANCE||<seq>} and the server
+    replies with \texttt{OK|<balance>|<seq+1>}.
+\end{itemize}
+
+\subsection{Encrypted Audit Logging}
+
+After every completed transaction, the server writes one audit record to
+\texttt{data/audit.log.enc} in the form:
+
+\[
+  \texttt{<CustomerID>|<Action>|<Timestamp>}
+\]
+
+The record is encrypted with AES-128-CBC using a dedicated server-only audit key stored
+in \texttt{data/audit.key}.  This key is generated once when the server first runs and is
+never transmitted over the network.  Keeping the audit log encrypted means that even if
+an attacker copies the log file off the server, they learn nothing about customer activity
+without access to the audit key.  The \texttt{ServerGUI} can decrypt and display the
+entries locally for demonstration purposes.

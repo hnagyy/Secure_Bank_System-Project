@@ -1,0 +1,78 @@
+% ============================================================
+%  Section 1 - Introduction
+% ============================================================
+\section{Introduction}
+
+\subsection{Purpose and Goals}
+
+Modern banking infrastructure relies heavily on networked systems that must simultaneously
+serve multiple customers while resisting a wide range of network-level adversaries.
+The purpose of this project is to design and implement a \textit{secure banking system}
+composed of a central bank server and up to three ATM client machines, demonstrating
+real-world cryptographic protocols in a concurrent Java application.
+
+The primary goals of this project are:
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Mutual Authentication}: Ensure that both the ATM client and the bank server
+    can verify each other's identity before any sensitive transaction occurs.
+  \item \textbf{Authenticated Key Distribution}: Establish a fresh session-level
+    \textit{Master Secret} over a pre-shared symmetric key, providing a second authentication
+    layer independent of the static long-term key.
+  \item \textbf{Key Derivation}: Derive distinct encryption and MAC keys from the Master
+    Secret so that the two cryptographic functions are cryptographically separated.
+  \item \textbf{Secure Transactions}: Protect deposits, withdrawals, and balance inquiries
+    with both confidentiality (AES/CBC encryption) and integrity (HMAC-SHA-256).
+  \item \textbf{Encrypted Audit Logging}: Maintain a tamper-evident, confidential audit
+    trail of all customer actions on the server, encrypted to prevent information disclosure.
+  \item \textbf{Graphical Interface}: Provide usable GUI clients and a server console for
+    live demonstration.
+\end{enumerate}
+
+\subsection{Background}
+
+\subsubsection{Symmetric Encryption: AES}
+
+The Advanced Encryption Standard (AES) is a block cipher standardised by NIST (FIPS\,197,
+2001).  In this project we use AES in CBC (Cipher Block Chaining) mode with a 128-bit key
+and a random IV per message.  CBC mode ties each ciphertext block to all preceding blocks,
+preventing pattern analysis across equal plaintext blocks.
+
+\subsubsection{Message Authentication Codes: HMAC-SHA-256}
+
+A MAC provides \textit{data-origin authentication} and \textit{integrity}: only parties that
+hold the shared MAC key can produce or verify the tag.  We use HMAC\,-SHA-256, which is
+provably secure under the assumption that SHA-256 is a pseudo-random function.
+
+\subsubsection{Nonce-Based Authenticated Key Exchange}
+
+The authenticated key distribution protocol used in this project is inspired by the
+Needham-Schroeder symmetric-key protocol and its descendants.  Nonces (numbers used once)
+prevent replay attacks; encryption under the long-term shared key binds the exchange to the
+pre-authenticated parties.
+
+\subsubsection{Key Derivation Functions (KDF)}
+
+A KDF stretches or diversifies keying material.  We apply a SHA-256-based KDF using
+domain-separation labels (``\texttt{enc}'' and ``\texttt{mac}'') so that the encryption key
+and the MAC key are independent even if derived from the same Master Secret.
+
+\subsection{Scope and Limitations}
+
+\paragraph{In scope:}
+\begin{itemize}[leftmargin=2em,itemsep=1pt,topsep=1pt,parsep=0pt,partopsep=0pt]
+  \item Mutual authentication via a nonce-challenge protocol over pre-shared keys.
+  \item Session key derivation and per-transaction AES-CBC + HMAC-SHA-256 protection.
+  \item Server-side encrypted audit log.
+  \item Java Swing GUI for ATM clients and a server log panel.
+  \item Multi-threaded server supporting up to three simultaneous ATM sessions.
+\end{itemize}
+
+\paragraph{Out of scope / limitations:}
+\begin{itemize}[leftmargin=1.8em,itemsep=0pt,topsep=0pt,parsep=0pt,partopsep=0pt]
+  \item Public-key infrastructure (PKI), certificates, and TLS; key distribution is out-of-band.
+  \item Perfect forward secrecy; compromise of the long-term key can expose recorded sessions.
+  \item Key revocation and rotation; the shared key remains static for this demo deployment.
+  \item Side-channel hardening against timing and cache-based attacks.
+  \item Persistent account storage in a protected relational database.
+\end{itemize}

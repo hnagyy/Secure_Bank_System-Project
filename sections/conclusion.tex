@@ -1,0 +1,71 @@
+% ============================================================
+%  Section 4 – Conclusion
+% ============================================================
+\section{Conclusion}
+ 
+\subsection{Summary}
+ 
+Building this system from scratch gave us a much more concrete understanding of what
+``secure communication'' actually involves in practice.  Starting from nothing but a
+pre-shared key and a set of requirements, we designed and implemented a four-step
+authenticated key distribution protocol, a SHA-256-based key derivation scheme, and a
+per-transaction encrypt-then-MAC scheme, all running over raw TCP sockets in a
+multi-threaded Java server.  The end result is a system where every session gets a fresh
+Master Secret, encryption and authentication keys are always kept separate, every message
+is protected against both eavesdropping and tampering, replay attacks are blocked by
+sequence numbers, and the server keeps an encrypted audit trail that is unreadable without
+the server-only audit key.
+ 
+\subsection{Lessons Learned}
+ 
+\paragraph{The gap between theory and implementation is real.}
+Reading about AES-CBC in a textbook makes it seem straightforward.  Actually implementing
+it correctly, including remembering to generate a fresh IV for every single message,
+computing the HMAC over the IV \textit{and} the ciphertext rather than just the
+ciphertext, and using a constant-time comparison for the MAC tag to avoid timing side
+channels, showed us how many subtle mistakes are possible even when the underlying
+algorithm is well understood.  We caught several of these issues during code review,
+which reinforced the value of having two people look at every piece of security-critical
+code.
+ 
+\paragraph{Designing the protocol on paper first saved real time.}
+Before writing a single line of Java, we sketched out the four-step handshake, identified
+what each message needed to contain, and traced through what an attacker could do if any
+piece were missing.  That exercise revealed things we had not initially thought of, such
+as the need to echo $N_C$ inside Step~4 and not just Step~2, since otherwise a captured
+Step~4 from an old session could be replayed to install a known Master Secret.  Catching
+that kind of issue on a whiteboard is far cheaper than catching it in code.
+ 
+\paragraph{Concurrency and security interact in non-obvious ways.}
+A multi-threaded server means that two customers can be reading and writing account
+balances at the same moment.  Without proper synchronisation, those operations can
+interleave in ways that corrupt balances, which in a banking context is just as serious
+as a cryptographic flaw.  Getting the locking right in \texttt{AccountManager} took more
+thought than we initially expected.
+ 
+\paragraph{Security needs to be applied at every layer.}
+Encrypting the network traffic is not enough if the audit log sitting on the server's disk
+is readable by anyone who can access the file system.  Adding AES encryption to the audit
+log felt like a small detail at first, but it demonstrated a broader principle: threat
+modelling should not stop at the network boundary.
+ 
+\subsection{Individual Contributions and Leadership}
+
+\begin{longtable}{@{}lp{4.5cm}p{7cm}@{}}
+  \toprule
+  \textbf{Member} & \textbf{Role / Leadership} & \textbf{Contributions} \\
+  \midrule
+  \endhead
+  Arian Fooladray (501112069) & Server-side development &
+    Implemented \texttt{BankServer}, \texttt{AccountManager}, and
+    \texttt{AuditLogger}; handled concurrent access testing. \\[4pt]
+  Arshia Rahim (500994106) & Project lead; protocol design &
+    Designed the AKD protocol; led weekly design reviews; implemented
+    \texttt{ClientHandler} and \texttt{CryptoUtils}. \\
+  \bottomrule
+\end{longtable}
+
+\vspace{1em}
+Each member gained hands-on experience applying textbook cryptographic concepts — AES,
+HMAC, nonce-based protocols, and KDFs — in a working networked system, and developed an
+appreciation for the gap between ``knowing the algorithm'' and ``implementing it securely.''

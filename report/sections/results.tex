@@ -1,0 +1,126 @@
+% ============================================================
+%  Section 3 - Results
+% ============================================================
+\section{Results}
+\captionsetup[subfigure]{font=small}
+
+This section presents screenshots of the implemented graphical interfaces and the output
+produced during a demonstration session involving two customers (\textit{alice} and
+\textit{bob}) across two ATM clients.
+
+\Needspace{12\baselineskip}
+\subsection{ATM Client: Login Screen}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.46\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/01_atm_login_empty.png}
+    \caption{Startup state.}
+    \label{fig:login_empty}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.46\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/02_atm_login_filled.png}
+    \caption{Credentials entered.}
+    \label{fig:login_filled}
+  \end{subfigure}
+  \caption{ATM1 login flow before authentication.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.60\textwidth]{screenshots/03_atm_login_error.png}
+  \caption{Login failure message shown in red when credentials are incorrect.}
+  \label{fig:login_error}
+\end{figure}
+
+\Needspace{12\baselineskip}
+\subsection{ATM Client: Dashboard (Customer 1: alice)}
+
+After a successful login the ATM transitions to the dashboard screen.
+The four-step authenticated key distribution protocol (Section~\ref{sec:akd}) completes
+during this transition, establishing the session encryption and MAC keys.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.46\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/04_atm_dashboard_fresh.png}
+    \caption{Immediately after login.}
+    \label{fig:dash_fresh}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.46\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/05_atm_dashboard_balance.png}
+    \caption{After balance inquiry (\$1{,}250.00).}
+    \label{fig:dash_balance}
+  \end{subfigure}
+  \caption{ATM1 dashboard progression before transaction edits.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.64\textwidth]{screenshots/06_atm_dashboard_typing_deposit.png}
+  \caption{Customer types \$500.00 into the amount field before pressing Deposit.}
+  \label{fig:dash_typing}
+\end{figure}
+
+\Needspace{11\baselineskip}
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.47\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/07_atm_dashboard_after_deposit.png}
+    \caption{After deposit.}
+    \label{fig:dash_deposit}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.47\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/08_atm_dashboard_after_withdraw.png}
+    \caption{After withdrawal.}
+    \label{fig:dash_withdraw}
+  \end{subfigure}
+  \caption{ATM1 balance updates after successful transactions.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.64\textwidth]{screenshots/09_atm_dashboard_insufficient.png}
+  \caption{Withdrawal of \$9{,}999.00 rejected; server responds with an insufficient funds error; amount field cleared.}
+  \label{fig:dash_insuf}
+\end{figure}
+
+\Needspace{9\baselineskip}
+\subsection{ATM Client: Dashboard (Customer 2: bob)}
+
+A second ATM session runs concurrently on a separate server thread.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.64\textwidth]{screenshots/10_atm2_dashboard.png}
+  \caption{ATM2 dashboard for customer \textit{bob}; deposit, withdrawal, and balance inquiry completed; amount field empty.}
+  \label{fig:atm2}
+\end{figure}
+
+\Needspace{9\baselineskip}
+\subsection{Bank Server: Activity Log}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\textwidth]{screenshots/11_server_active.png}
+  \caption{Bank server console showing all authentication and transaction events for both sessions.
+           The connection counter in the top-right reflects currently active ATM connections.}
+  \label{fig:server}
+\end{figure}
+
+The server log confirms that each session went through the full authentication handshake
+before processing any transactions.  All deposit, withdrawal, and balance-inquiry events
+are recorded in the encrypted audit log (\texttt{data/audit.log.enc}) in addition to being
+displayed here.
+
+\subsection{Concurrent Session Verification}
+
+Both ATM sessions ran simultaneously on separate threads.  The server's thread-safe
+\texttt{AccountManager} ensured that balance updates were serialised correctly, with no
+race conditions observed across repeated test runs.

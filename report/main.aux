@@ -1,0 +1,90 @@
+\relax 
+\providecommand\zref@newlabel[2]{}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{2}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}Purpose and Goals}{2}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}Background}{2}{subsection.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.1}Symmetric Encryption: AES}{2}{subsubsection.1.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.2}Message Authentication Codes: HMAC-SHA-256}{3}{subsubsection.1.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.3}Nonce-Based Authenticated Key Exchange}{3}{subsubsection.1.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {1.2.4}Key Derivation Functions (KDF)}{3}{subsubsection.1.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}Scope and Limitations}{3}{subsection.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{In scope:}{3}{paragraph*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Out of scope / limitations:}{3}{paragraph*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Design}{4}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Implementation Overview}{4}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Architecture Diagram}{4}{subsection.2.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces High-level architecture of the Secure Banking System.}}{4}{figure.caption.3}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:arch}{{1}{4}{High-level architecture of the Secure Banking System}{figure.caption.3}{}}
+\gdef \LT@i {\LT@entry 
+    {2}{106.79997pt}\LT@entry 
+    {1}{276.30118pt}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.2.1}Module Descriptions}{5}{subsubsection.2.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Authenticated Key Distribution Protocol}{5}{subsection.2.3}\protected@file@percent }
+\newlabel{sec:akd}{{2.3}{5}{Authenticated Key Distribution Protocol}{subsection.2.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.3.1}Assumptions}{5}{subsubsection.2.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.3.2}Protocol Steps}{5}{subsubsection.2.3.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Authenticated Key Distribution Protocol (sequence diagram).}}{6}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:akd}{{2}{6}{Authenticated Key Distribution Protocol (sequence diagram)}{figure.caption.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Step 1: Client Hello.}{6}{paragraph*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 2: Server Challenge.}{7}{paragraph*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 3: Client Response.}{7}{paragraph*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 4: Master Secret Delivery.}{7}{paragraph*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.3.3}Security Properties Achieved}{7}{subsubsection.2.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Key Derivation}{7}{subsection.2.4}\protected@file@percent }
+\newlabel{sec:kdf}{{2.4}{7}{Key Derivation}{subsection.2.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Key derivation from Master Secret.}}{8}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:kdf}{{3}{8}{Key derivation from Master Secret}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Secure Transaction Protocols}{8}{subsection.2.5}\protected@file@percent }
+\newlabel{sec:transactions}{{2.5}{8}{Secure Transaction Protocols}{subsection.2.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Secure transaction protocol (deposit / withdrawal / balance inquiry).}}{9}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:txn}{{4}{9}{Secure transaction protocol (deposit / withdrawal / balance inquiry)}{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.5.1}Message Format}{9}{subsubsection.2.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.5.2}Request Construction (ATM side)}{9}{subsubsection.2.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.5.3}Response Verification (ATM side)}{10}{subsubsection.2.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.5.4}Sequence Numbers}{10}{subsubsection.2.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {2.5.5}Operations}{10}{subsubsection.2.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.6}Encrypted Audit Logging}{11}{subsection.2.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Results}{12}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}ATM Client: Login Screen}{12}{subsection.3.1}\protected@file@percent }
+\newlabel{fig:login_empty}{{5a}{12}{Startup state}{figure.caption.11}{}}
+\newlabel{sub@fig:login_empty}{{a}{12}{Startup state}{figure.caption.11}{}}
+\newlabel{fig:login_filled}{{5b}{12}{Credentials entered}{figure.caption.11}{}}
+\newlabel{sub@fig:login_filled}{{b}{12}{Credentials entered}{figure.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces ATM1 login flow before authentication.}}{12}{figure.caption.11}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Login failure message shown in red when credentials are incorrect.}}{13}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:login_error}{{6}{13}{Login failure message shown in red when credentials are incorrect}{figure.caption.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}ATM Client: Dashboard (Customer 1: alice)}{13}{subsection.3.2}\protected@file@percent }
+\newlabel{fig:dash_fresh}{{7a}{14}{Immediately after login}{figure.caption.13}{}}
+\newlabel{sub@fig:dash_fresh}{{a}{14}{Immediately after login}{figure.caption.13}{}}
+\newlabel{fig:dash_balance}{{7b}{14}{After balance inquiry (\$1{,}250.00)}{figure.caption.13}{}}
+\newlabel{sub@fig:dash_balance}{{b}{14}{After balance inquiry (\$1{,}250.00)}{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces ATM1 dashboard progression before transaction edits.}}{14}{figure.caption.13}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Customer types \$500.00 into the amount field before pressing Deposit.}}{15}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:dash_typing}{{8}{15}{Customer types \$500.00 into the amount field before pressing Deposit}{figure.caption.14}{}}
+\newlabel{fig:dash_deposit}{{9a}{16}{After deposit}{figure.caption.15}{}}
+\newlabel{sub@fig:dash_deposit}{{a}{16}{After deposit}{figure.caption.15}{}}
+\newlabel{fig:dash_withdraw}{{9b}{16}{After withdrawal}{figure.caption.15}{}}
+\newlabel{sub@fig:dash_withdraw}{{b}{16}{After withdrawal}{figure.caption.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces ATM1 balance updates after successful transactions.}}{16}{figure.caption.15}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Withdrawal of \$9{,}999.00 rejected; server responds with an insufficient funds error; amount field cleared.}}{17}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:dash_insuf}{{10}{17}{Withdrawal of \$9{,}999.00 rejected; server responds with an insufficient funds error; amount field cleared}{figure.caption.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}ATM Client: Dashboard (Customer 2: bob)}{17}{subsection.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces ATM2 dashboard for customer \textit  {bob}; deposit, withdrawal, and balance inquiry completed; amount field empty.}}{18}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:atm2}{{11}{18}{ATM2 dashboard for customer \textit {bob}; deposit, withdrawal, and balance inquiry completed; amount field empty}{figure.caption.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Bank Server: Activity Log}{19}{subsection.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Bank server console showing all authentication and transaction events for both sessions. The connection counter in the top-right reflects currently active ATM connections.}}{19}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:server}{{12}{19}{Bank server console showing all authentication and transaction events for both sessions. The connection counter in the top-right reflects currently active ATM connections}{figure.caption.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Concurrent Session Verification}{19}{subsection.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Conclusion}{20}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Summary}{20}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Lessons Learned}{20}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cryptographic engineering is detail-driven.}{20}{paragraph*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Concurrency and security interact.}{20}{paragraph*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Protocol design before code.}{20}{paragraph*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Audit-log encryption as defence-in-depth.}{20}{paragraph*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Individual Contributions and Leadership}{21}{subsection.4.3}\protected@file@percent }
+\gdef \@abspage@last{22}

@@ -1,0 +1,69 @@
+% ============================================================
+%  Section 4 - Conclusion
+% ============================================================
+\section{Conclusion}
+
+\subsection{Summary}
+
+This project required the design and implementation of a complete secure banking system
+spanning mutual authentication, session key establishment, key derivation, and
+integrity-protected / confidential transaction processing.  Starting from a pre-shared
+symmetric key, the four-step authenticated key distribution protocol establishes a fresh
+Master Secret for every session without relying on any public-key infrastructure.  The
+SHA-256-based KDF then splits the Master Secret into independent encryption and MAC keys,
+following the cryptographic principle of \textit{key separation}.  Every application
+message is protected by AES-CBC encryption and an HMAC-SHA-256 tag, and sequence numbers
+prevent session-level replay attacks.  Finally, an encrypted audit log records every
+customer action in a form that is confidential to the server operator.
+
+\subsection{Lessons Learned}
+
+\paragraph{Cryptographic engineering is detail-driven.}
+Correct use of primitives (random IVs per message, constant-time MAC comparison to prevent
+timing oracles, separate keys for encryption and authentication) required careful attention
+to implementation details beyond merely selecting the right algorithm.
+
+\paragraph{Concurrency and security interact.}
+A multi-threaded server introduces shared state (account balances) that, if unprotected,
+can lead to race conditions exploitable by concurrent adversarial sessions.  Thread-safe
+locking was essential.
+
+\paragraph{Protocol design before code.}
+Drafting the protocol messages and their security properties on paper before writing a
+single line of Java uncovered several subtleties, such as the need to bind $N_C$ in
+Steps~2 and~4, that would have been easy to overlook during ad-hoc development.
+
+\paragraph{Audit-log encryption as defence-in-depth.}
+Encrypting the audit log with a server-only key demonstrates that security must be applied
+at every layer: even a ``local'' file is a target if the host is compromised.
+
+\Needspace{14\baselineskip}
+\subsection{Individual Contributions and Leadership}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{@{}l p{3.8cm} X@{}}
+  \toprule
+  \textbf{Member} & \textbf{Role / Leadership} & \textbf{Contributions} \\
+  \midrule
+  Arshia Rahim (500994106) & Project lead; protocol and crypto lead &
+    Led architecture and security design decisions; designed the AKD protocol and
+    key-derivation flow; implemented \texttt{ClientHandler} and core
+    \texttt{CryptoUtils} components; coordinated integration and final technical review. \\[4pt]
+  Arian Fooladray (501112069) & Server-side development &
+    Implemented \texttt{BankServer}, \texttt{AccountManager}, and
+    account-operation validation logic; supported concurrent access testing. \\[4pt]
+  Humaira Saddat (501117793) & Client-side implementation &
+    Implemented and refined ATM GUI interaction flows, input handling, and
+    user-facing status/error messages; validated client transaction behavior. \\[4pt]
+  Habiba Nagy (501133261) & Testing and documentation support &
+    Collected demonstration evidence, organized report figures/captions, and
+    supported end-to-end test execution, verification logs, and consistency checks
+    across report sections. \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\vspace{1em}
+All four members gained hands-on experience applying textbook cryptographic concepts
+through implementation and testing in a networked banking system.

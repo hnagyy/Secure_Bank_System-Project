@@ -1,0 +1,106 @@
+% ============================================================
+%  Section 1 – Introduction
+% ============================================================
+\section{Introduction}
+
+\subsection{Purpose and Goals}
+
+Banking systems have always been a prime target for attackers, and as more of that
+infrastructure moves onto networked machines, the attack surface only grows.  For this
+project, we set out to build a \textit{secure banking system} from the ground up, one
+that handles real cryptographic challenges rather than simply relying on an off-the-shelf
+library to do all the heavy lifting.  The system consists of a central bank server and up
+to three ATM clients, all written in Java, and it demonstrates how classical
+symmetric-key protocols can be made to work correctly in a concurrent, networked
+environment.
+
+The goals we aimed to satisfy were:
+
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Mutual Authentication.} Before any money moves, both the ATM and the
+    server need to be sure they are talking to who they think they are.  Neither side
+    should be able to impersonate the other.
+  \item \textbf{Authenticated Key Distribution.} Rather than encrypting every transaction
+    directly under a long-lived shared key, we wanted to establish a fresh
+    \textit{Master Secret} for each session.  This limits the damage if a session key is
+    ever compromised.
+  \item \textbf{Key Derivation.} Encryption and message authentication should use
+    separate keys, even when both are derived from the same Master Secret.  Mixing the
+    two functions under a single key is a well-known design pitfall.
+  \item \textbf{Secure Transactions.} Deposits, withdrawals, and balance checks all
+    travel over the network, so every message needs both confidentiality
+    (AES-CBC encryption) and integrity protection (HMAC-SHA-256).
+  \item \textbf{Encrypted Audit Logging.} The server keeps a record of every customer
+    action, but that record itself should be protected from anyone who gains
+    unauthorised access to the file system.
+  \item \textbf{Graphical Interface.} We built a Swing-based GUI for the ATM clients
+    and a live server log panel, mostly so the system could be demonstrated clearly
+    without having to read raw terminal output.
+\end{enumerate}
+
+\subsection{Background}
+
+\subsubsection{Symmetric Encryption: AES}
+
+The Advanced Encryption Standard (AES) is a block cipher standardised by NIST in 2001
+(FIPS\,197).  We use it in CBC (Cipher Block Chaining) mode with a 128-bit key.  CBC is
+a good fit here because each ciphertext block depends on every block before it, so
+identical plaintext fragments produce different ciphertext, which is an important property
+when transaction messages tend to follow a predictable structure.  A fresh random
+initialisation vector (IV) is generated for every message, ensuring that encrypting the
+same plaintext twice never yields the same ciphertext.
+
+\subsubsection{Message Authentication Codes: HMAC-SHA-256}
+
+Encryption alone does not stop an attacker from tampering with a message in transit.
+A message authentication code (MAC) addresses this: it is a tag computed using a shared
+secret key, and only someone who holds that key can produce or verify it.  We use
+HMAC-SHA-256, which is constructed on top of the SHA-256 hash function and is provably
+secure as long as SHA-256 behaves as a pseudorandom function.
+
+\subsubsection{Nonce-Based Authenticated Key Exchange}
+
+Our key-distribution protocol is inspired by the Needham--Schroeder symmetric-key
+protocol.  The core idea is simple: each party generates a random number (a nonce) that
+the other side must echo back inside an encrypted message.  If the echo is correct, the
+recipient knows the sender holds the shared key and that the message is fresh, not a
+recording from an earlier session.
+
+\subsubsection{Key Derivation Functions (KDF)}
+
+A key derivation function takes a piece of keying material and produces one or more
+derived keys.  We use a straightforward SHA-256-based KDF with domain-separation labels:
+concatenating the Master Secret with the string \texttt{"enc"} gives the encryption key,
+and concatenating it with \texttt{"mac"} gives the MAC key.  Because the two inputs are
+different, the two outputs are cryptographically independent, even though they come from
+the same source.
+
+\subsection{Scope and Limitations}
+
+It is worth being upfront about what this system does and does not do.
+
+\paragraph{In scope:}
+\begin{itemize}[leftmargin=2em]
+  \item Mutual authentication via a nonce-challenge protocol over a pre-shared symmetric
+    key.
+  \item Per-session key derivation and per-transaction AES-CBC + HMAC-SHA-256 protection.
+  \item Server-side encrypted audit logging.
+  \item Java Swing GUI for ATM clients and a server log panel.
+  \item Multi-threaded server supporting up to three simultaneous ATM sessions.
+\end{itemize}
+
+\paragraph{Out of scope / limitations:}
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Public-key infrastructure.}  There are no certificates or TLS.  The
+    pre-shared key must be distributed out-of-band before the system is deployed, which
+    is a practical inconvenience for anything beyond a controlled demo.
+  \item \textbf{Perfect forward secrecy.}  If the long-term shared key is ever leaked, an
+    attacker who recorded past sessions could decrypt them retrospectively.
+  \item \textbf{Key revocation and rotation.}  The shared key is static for the life of
+    the deployment; there is no mechanism to replace it without restarting everything.
+  \item \textbf{Side-channel resistance.}  The implementation does not guard against
+    timing or cache-based side-channel attacks, which are areas that matter in production
+    but are outside the scope of this course project.
+  \item \textbf{Persistent account storage.}  Accounts live in a plain-text file rather
+    than a proper database with access controls.
+\end{itemize}

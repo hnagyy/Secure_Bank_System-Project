@@ -1,0 +1,162 @@
+% ============================================================
+%  COE817 - Network Security  |  Project Report  W2026
+%  Secure Banking System
+% ============================================================
+\documentclass[12pt,letterpaper]{article}
+
+% ---------- font ----------
+\usepackage{times}                    % Times New Roman
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+% ---------- page layout ----------
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ---------- math ----------
+\usepackage{amsmath,amssymb}
+
+% ---------- graphics ----------
+\usepackage{graphicx}
+\usepackage{float}
+\graphicspath{{figures/}}
+
+% ---------- tables ----------
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+
+% ---------- colors and boxes ----------
+\usepackage{xcolor}
+\usepackage[breakable,skins]{tcolorbox}
+\usepackage{mdframed}
+
+% ---------- code listings ----------
+\usepackage{listings}
+\usepackage{lstautogobble}
+
+% ---------- misc ----------
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{needspace}
+
+% ---------- colors ----------
+\definecolor{darkblue}{RGB}{0,53,128}
+\definecolor{lightgray}{RGB}{245,245,245}
+\definecolor{codegreen}{RGB}{0,128,0}
+\definecolor{codegray}{RGB}{100,100,100}
+\definecolor{codepurple}{RGB}{128,0,128}
+
+% ---------- section formatting ----------
+\titleformat{\section}{\large\bfseries\color{darkblue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{darkblue}}{}{0em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{}{0em}{}
+
+% ---------- listings style ----------
+\lstdefinestyle{javastyle}{
+  backgroundcolor=\color{lightgray},
+  commentstyle=\color{codegreen},
+  keywordstyle=\color{darkblue}\bfseries,
+  numberstyle=\tiny\color{codegray},
+  stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\footnotesize,
+  breakatwhitespace=false,
+  breaklines=true,
+  keepspaces=true,
+  numbers=left,
+  numbersep=5pt,
+  showstringspaces=false,
+  tabsize=2,
+  autogobble=true,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{darkblue!40}
+}
+
+% ---------- header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\lhead{\small COE817 - Secure Banking System}
+\rhead{\small W2026}
+\cfoot{\thepage}
+
+% ---------- hyperref setup ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=darkblue,
+  urlcolor=darkblue,
+  citecolor=darkblue,
+  pdftitle={COE817 Project Report - Secure Banking System},
+}
+
+% ---------- protocol box ----------
+\newtcolorbox{protocolbox}[1]{
+  breakable, colback=blue!4, colframe=darkblue!60,
+  title={\textbf{#1}}, fonttitle=\bfseries\small,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+% ============================================================
+\begin{document}
+
+% ---------- title page ----------
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\LARGE\bfseries\color{darkblue} COE817: Network Security\par}
+  \vspace{0.5cm}
+  {\large W2026: Project Report\par}
+  \vspace{1.5cm}
+  {\Huge\bfseries Secure Banking System\par}
+  \vspace{0.5cm}
+  {\large Design and Implementation of a Mutually-Authenticated\\[2pt]
+  Key-Distribution and Secure Transaction Protocol\par}
+  \vspace{2cm}
+  \rule{0.6\textwidth}{0.4pt}\\[1em]
+  {\large
+    \begin{tabular}{ll}
+      \textbf{Student 1:} & Arshia Rahim (500994106) \\[4pt]
+      \textbf{Student 2:} & Arian Fooladray (501112069) \\[4pt]
+      \textbf{Student 3:} & Humaira Saddat (501117793) \\[4pt]
+      \textbf{Student 4:} & Habiba Nagy (501133261) \\
+    \end{tabular}
+  }
+  \vspace{1.5cm}
+  \rule{0.6\textwidth}{0.4pt}\\[1em]
+  {\large Submitted to: Department of Electrical, Computer and Biomedical Engineering\\[4pt]
+  Toronto Metropolitan University\\[4pt]
+  \textbf{Due:} April 10, 2026\par}
+  \vfill
+\end{titlepage}
+
+% ---------- table of contents ----------
+\begingroup
+\setlength{\parskip}{0pt}
+\small
+\tableofcontents
+\endgroup
+\newpage
+
+% ---------- sections ----------
+\input{sections/introduction}
+\newpage
+
+\input{sections/design}
+\newpage
+
+\input{sections/results}
+\newpage
+
+\input{sections/conclusion}
+
+\end{document}
